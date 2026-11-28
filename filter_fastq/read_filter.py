@@ -1,4 +1,5 @@
 import math
+import sys
 from pathlib import Path
 from Bio import SeqIO
 
@@ -6,7 +7,8 @@ from read_fastq.utils import open_fastq, read_fastq
 
 # Mean quality of one read
 def mean_quality(record):
-    # Change Q into an error probability: P = 10^(-Q/10) 
+    # Change Q into an error probability: P = 10^(-Q/10)
+    # Reason to change Q to P, e.g. (Q10 + Q20)/2 != Q15
     p_errors = [10 ** (-q / 10) for q in record.letter_annotations["phred_quality"]]
 
     # If empty read

@@ -23,19 +23,6 @@ __pycache__/
 build/
 dist/
 
-# ===== Jupyter =====
-.ipynb_checkpoints/
-
-# ===== Environments / secrets =====
-.venv/
-venv/
-.env
-
-# ===== Editor / Claude Code (personal settings) =====
-.vscode/
-.claude/settings.local.json
-CLAUDE.local.md
-
 # ===== OS junk =====
 Thumbs.db
 desktop.ini
