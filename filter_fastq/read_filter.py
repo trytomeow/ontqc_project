@@ -3,20 +3,9 @@ import sys
 from pathlib import Path
 from Bio import SeqIO
 
-from read_fastq.utils import open_fastq, read_fastq
-
-# Mean quality of one read
-def mean_quality(record):
-    # Change Q into an error probability: P = 10^(-Q/10)
-    # Reason to change Q to P, e.g. (Q10 + Q20)/2 != Q15
-    p_errors = [10 ** (-q / 10) for q in record.letter_annotations["phred_quality"]]
-
-    # If empty read
-    if len(p_errors) == 0:
-        return 0
-
-    # Average the p_errors, then change back into Q
-    return -10 * math.log10(sum(p_errors) / len(p_errors))
+from read_fastq.utils import (check_file_empty, check_file_exists, check_file_extension,
+                              open_fastq, read_fastq)
+from stat_dev.avg_qual.avg_qual import mean_quality
 
 # Decide for one read
 def pass_filter(record, min_len=-1, max_len=-1, min_q=-1, max_q=-1):
