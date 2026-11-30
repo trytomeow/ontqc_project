@@ -1,22 +1,11 @@
-import sys
-from read_fastq.utils import read_fastq
+def calculate_gc_per_read(seq):
+    if len(seq) == 0:
+        return 0.0
+    seq = seq.lower()
+    gc_count = seq.count("g") + seq.count("c")
+    gc_content = (gc_count / len(seq)) * 100
+    return gc_content
 
-
-def calculate_gc(fastq_file):
-    gc_count = 0
-    total_bases = 0
-    for read in read_fastq(fastq_file):
-        seq = read.seq.lower()
-        gc_count += seq.count("g") + seq.count("c")
-        total_bases += len(seq)
-    return (gc_count / total_bases) * 100
-
-
-try:
-    fastq_file = sys.argv[1]
-    gc_percent = calculate_gc(fastq_file)
-    print(f"GC content: {gc_percent:.2f}%")
-except IndexError:
-    print("Usage: python -m stat_dev.gc_content.gc_content <fastq_file>")
-except (FileNotFoundError, ValueError, ZeroDivisionError) as err:
-    print(f"Error: {err}")
+if __name__ == "__main__":
+    seq = "ATGGCGTGGT"
+    print(f"GC content: {calculate_gc_per_read(seq):.2f}%")

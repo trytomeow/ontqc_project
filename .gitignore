@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+*.fastq
+*.fq
+*.fastq.gz
+*.fq.gz

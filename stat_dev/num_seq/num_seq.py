@@ -1,19 +1,11 @@
-import sys
-from read_fastq.utils import read_fastq
-
-
-def count_sequences(fastq_file):
+def count_sequences(reads):
     count = 0
-    for read in read_fastq(fastq_file):
+    for read in reads:
         count += 1
     return count
 
+if __name__ == "__main__":
+    sam_read = ["ATGGC", "GCTTA", "TTACG"]
+    print("Number of sequences: ", count_sequences(sam_read))
 
-try:
-    fastq_file = sys.argv[1]
-    total = count_sequences(fastq_file)
-    print(f"Number of sequences: {total}")
-except IndexError:
-    print("Usage: PYTHONPATH=. python stat/num_seq/num_seq.py <fastq_file>")
-except (FileNotFoundError, ValueError) as err:
-    print(f"Error: {err}")
+    
