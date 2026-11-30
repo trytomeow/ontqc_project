@@ -1,0 +1,29 @@
+# ===== Data (big files, keep local only) =====
+/data/
+/results/
+/tests/
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.pod5
+*.fast5
+*.bam
+sequencing_summary*.txt
+
+# small test files ARE allowed in the repo
+!tests/data/
+!tests/data/*.fastq
+!tests/data/*.fastq.gz
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# ===== OS junk =====
+Thumbs.db
+desktop.ini
+.DS_Store
