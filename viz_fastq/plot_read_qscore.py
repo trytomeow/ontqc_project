@@ -1,110 +1,112 @@
+import os
+import math
+import numpy as np
 import matplotlib.pyplot as plt
+import seaborn as sns
 
 
-# Plot Read Q-score Distribution
+def plot_read_quality_distribution(df, summary_df, outdir):
+    sns.set_theme(style="whitegrid")
 
-def calculate_qscore_distribution(qscores, bin_width=1, counts=None):
+    # Prepare data
+    data = df.dropna(subset=["mean_qual"]).copy()
+    data = data[np.isfinite(data["mean_qual"])]
+    data["barcode"] = data["barcode"].fillna("unclassified")
 
-    if counts is None:
-        counts = {}
+    if data.empty:
+        raise ValueError("No valid read quality scores.")
 
-    bin_index = int(qscores // bin_width)
-    bin_start = bin_index * bin_width
+    summary = summary_df.set_index("barcode")
+    barcodes = sorted(data["barcode"].unique())
 
-    counts[bin_start] = counts.get(bin_start, 0) + 1
+    # Group all reads and individual barcodes
+    groups = [("all", data)] + [
+        (barcode, group)
+        for barcode, group in data.groupby("barcode")
+    ]
 
-    return counts
+    # Create subplot layout
+    nrows = 1 + math.ceil(len(barcodes) / 2)
+    fig = plt.figure(figsize=(13, 4 * nrows))
+    gs = fig.add_gridspec(nrows, 2, hspace=0.45, wspace=0.25)
 
+    # Common histogram bins
+    bins = np.histogram_bin_edges(data["mean_qual"], bins=80)
 
-def plot_qscore_distribution(qscore_counts, bin_width=1):
+    for i, (barcode, group) in enumerate(groups):
 
-    if not qscore_counts:
-        raise ValueError("No Q-score data to plot.")
+        # First row spans both columns
+        if i == 0:
+            ax = fig.add_subplot(gs[0, :])
+        else:
+            row = 1 + (i - 1) // 2
+            col = (i - 1) % 2
+            ax = fig.add_subplot(gs[row, col])
 
-    # Sort bins and include missing bins
-    min_bin = min(qscore_counts.keys())
-    max_bin = max(qscore_counts.keys())
-
-    bin_starts = [
-        i * bin_width
-        for i in range(
-            int(min_bin // bin_width),
-            int(max_bin // bin_width) + 1
+        # Histogram
+        sns.histplot(
+            data=group,
+            x="mean_qual",
+            bins=bins,
+            color="#5B8DB8",
+            edgecolor="white",
+            alpha=0.85,
+            ax=ax
         )
-    ]
 
-    counts = [qscore_counts.get(start, 0) for start in bin_starts]
+        # AvgQual from summary table
+        avg_qual = summary.loc[barcode, "AvgQual"]
 
-    # Create categorical labels
-    # bin_labels = [
-    #     f"{start:g}–{start + bin_width:g}"
-    #     for start in bin_starts
-    # ]
+        ax.axvline(
+            avg_qual,
+            color="#9D4EDD",
+            linestyle="--",
+            linewidth=2,
+            label=f"AvgQual: Q{avg_qual:.2f}"
+        )
 
-    bin_labels = [
-            f"{start - 1:g}<=Q<{start + bin_width - 1:g}"
-            for start in bin_starts
-        ]
+        # Labels
+        title = "All Reads" if barcode == "all" else barcode
 
-    bin_labels = [
-        f"{start:g}"
-        for start in bin_starts
-    ]
+        ax.set(
+            title=f"{title} (n={len(group):,})",
+            xlabel="Mean Read Quality (Phred Score)",
+            ylabel="Number of Reads"
+        )
 
-    fig, ax = plt.subplots(figsize=(12, 6))
+        ax.grid(axis="y", alpha=0.2)
+        ax.grid(axis="x", visible=False)
+        ax.set_axisbelow(True)
 
-    bars = ax.bar(
-        bin_labels,
-        counts,
-        color="#2668af",
-        edgecolor="white",
-        linewidth=0.8,
-        width=0.7
-    )
+        ax.legend(
+            loc="upper right",
+            fontsize=9,
+            frameon=True,
+            fancybox=True,
+            facecolor="white",
+            edgecolor="#D1D5DB"
+        )
 
-    # Add count labels
-    ax.bar_label(
-        bars,
-        labels=[f"{count:,}" if count > 0 else "" for count in counts],
-        padding=4,
-        fontsize=10,
-        fontweight="bold"
-    )
+        sns.despine(ax=ax)
 
-    ax.set_title(
-        "Mean Read Q-score Distribution",
-        fontsize=18,
+    # Main title and spacing
+    fig.suptitle(
+        "Mean Read Quality Distribution",
+        fontsize=16,
         fontweight="bold",
-        loc="left",
-        pad=20
+        y=0.98
     )
 
-    ax.set_xlabel("Mean read Q-score", fontsize=12)
-    ax.set_ylabel("Number of reads", fontsize=12)
+    fig.subplots_adjust(
+        top=0.88,
+        bottom=0.07,
+        left=0.08,
+        right=0.97
+    )
 
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_visible(False)
+    # Save figure
+    os.makedirs(outdir, exist_ok=True)
+    fig_file = os.path.join(outdir, "read_quality_distribution.png")
 
-    ax.grid(axis="y", linestyle="--", alpha=0.25)
-    ax.set_axisbelow(True)
-
-    ax.tick_params(axis="both", length=0, labelsize=10)
-    plt.xticks(rotation=0, ha="right")
-
-    ax.set_ylim(0, max(counts) * 1.15)
-
-    plt.tight_layout()
-    plt.show()
-
-
-
-if __name__ == '__main__':
-    score_counts = {}
-    read_scores = [1,2,3,4,5,6,7,8,8.8,8.5,9,10,10.5,11]
-    for score in read_scores:
-        length_counts = calculate_qscore_distribution(score, bin_width=1, counts=score_counts)
-    print(score_counts)
-
-    plot_qscore_distribution(score_counts, bin_width=1)
-
+    fig.savefig(fig_file, dpi=300, bbox_inches="tight")
+    plt.close(fig)

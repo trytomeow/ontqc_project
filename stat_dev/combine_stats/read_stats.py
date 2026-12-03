@@ -119,4 +119,4 @@ def summarize_dataframe(fastq_file, outdir, per_read=None):
         per_read_file = os.path.join(outdir, 'per_read_stats.tsv')
         read_df.to_csv(per_read_file, sep='\t', index=None)
     
-    return read_df
+    return read_df, final_stats
