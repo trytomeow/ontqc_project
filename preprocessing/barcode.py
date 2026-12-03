@@ -4,9 +4,10 @@ def extract_barcode(id, desc):
     match = re.search(r"barcode=(barcode\d{2})", desc)
     barcode = match.group(1) if match else None
     if barcode:
-        print(f"{id}: {barcode}")
+        # print(f"{id}: {barcode}")
+        pass
     else:
-        print(f"{id}: unclassified")
+        # print(f"{id}: unclassified")
         barcode='unclassifed'
     return barcode
 
