@@ -7,6 +7,10 @@ from filter_fastq.read_filter import filter_fastq
 from stat_dev.combine_stats.read_stats import *
 from viz_fastq.plot_read_length import *
 from viz_fastq.plot_read_qscore import *
+from viz_fastq.plot_barcode_counts import *
+from viz_fastq.plot_barcode_violoin import *
+from viz_fastq.plot_before_after import *
+from viz_fastq.plot_length_vs_quality import *
 
 
 def argparserLocal():
@@ -30,7 +34,7 @@ def argparserLocal():
     stat_command.add_argument("-p", "--per-read", action="store_true",
                         help="Save per-read report")
     stat_command.add_argument("-v", "--visualization", action="store_true",
-                        help="Plot histograms of read length and quality score distributions.")
+                        help="Plot graphs of read length and quality score distributions.")
 
     # filter fastq
     filter_command = subparsers.add_parser('filterFastq', help='Filter FASTQ reads based on user-defined quality control thresholds')
@@ -61,6 +65,10 @@ def run_stats(args):
     if args.visualization:
         plot_read_length_distribution(df=read_df, outdir=args.output)
         plot_read_quality_distribution(df=read_df, summary_df=summary_df, outdir=args.output)
+        plot_barcode_counts(df=read_df, outdir=args.output)
+        plot_barcode_violin(df=read_df, outdir=args.output)
+        plot_length_vs_quality(df=read_df, outdir=args.output, min_len=None, min_q=None)
+
     print(f"Save output to: {args.output}")
 
 

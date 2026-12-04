@@ -21,4 +21,5 @@ def calculate_quality_stats(record):
 
     error_probs = 10 ** (-qualities / 10.0)
     
-    return qualities.mean(), error_probs.sum()
+    return error_probs.sum()
+    # return qualities.mean(), error_probs.sum()

@@ -17,8 +17,8 @@ def records_to_rows(records, source_file=None):
             "seq_len": calculate_seq_len(record.seq),
             "mean_qual": mean_quality(record),
             "gc_percent": calculate_gc_per_read(record.seq),
-            "qual": calculate_quality_stats(record)[0],
-            "error": calculate_quality_stats(record)[1],
+            # "qual": calculate_quality_stats(record)[0],
+            "error": calculate_quality_stats(record),
         }
 
 def fastq_to_dataframe(fastq_file):
