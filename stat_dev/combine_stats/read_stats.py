@@ -17,7 +17,6 @@ def records_to_rows(records, source_file=None):
             "seq_len": calculate_seq_len(record.seq),
             "mean_qual": mean_quality(record),
             "gc_percent": calculate_gc_per_read(record.seq),
-            # "qual": calculate_quality_stats(record)[0],
             "error": calculate_quality_stats(record),
         }
 
@@ -68,55 +67,40 @@ def calculate_stats(data):
 
     return pd.Series(stats)
 
-def summarize_dataframe(fastq_file, outdir, per_read=None):
-    # read_df = read_df.copy()
-    read_df = fastq_to_dataframe(fastq_file)
-    # ------------- Calculate weighted GC ---------------
+# 
+
+def summarize_reads(read_df):
+    """Build the all + per-barcode summary table from a per-read DataFrame."""
+    read_df = read_df.copy()
     read_df["weighted_gc"] = read_df["gc_percent"] * read_df["seq_len"]
-    
-    # ------------- Calculate stats for all barcodes ---------------
+
     all_stats = calculate_stats(read_df).to_frame().T
     all_stats.insert(0, "barcode", "all")
 
-    # ------------- Calculate stats for each barcode ---------------
     barcode_stats = (
         read_df.groupby("barcode")
         .apply(calculate_stats, include_groups=False)
         .reset_index()
     )
 
-    # ------------- Combine results ---------------
-    final_stats = pd.concat(
-        [all_stats, barcode_stats],
-        ignore_index=True
-    )
+    final_stats = pd.concat([all_stats, barcode_stats], ignore_index=True)
 
-    # ------------- Convert integer columns -------------
-    int_cols = [
-        "num_seqs",
-        "sum_len",
-        "min_len",
-        "max_len",
-        "N50",
-        "L50"
-    ]
+    int_cols = ["num_seqs", "sum_len", "min_len", "max_len", "N50", "L50"]
     final_stats[int_cols] = final_stats[int_cols].astype(int)
 
-    # ------------- Round float columns -------------
-    float_cols = [
-        "avg_len",
-        "AvgQual",
-        "GC(%)"
-    ]
+    float_cols = ["avg_len", "AvgQual", "GC(%)"]
     final_stats[float_cols] = final_stats[float_cols].round(2)
 
-    # ------------- Save output --------------
+    return final_stats
+
+def summarize_dataframe(fastq_file, outdir, per_read=None):
+    read_df = fastq_to_dataframe(fastq_file)
+    final_stats = summarize_reads(read_df)
+
     os.makedirs(outdir, exist_ok=True)
-    final_stats_file = os.path.join(outdir, 'all_stats.tsv')
-    final_stats.to_csv(final_stats_file, sep='\t', index=None)
+    final_stats.to_csv(os.path.join(outdir, "all_stats.tsv"), sep="\t", index=None)
 
     if per_read:
-        per_read_file = os.path.join(outdir, 'per_read_stats.tsv')
-        read_df.to_csv(per_read_file, sep='\t', index=None)
-    
+        read_df.to_csv(os.path.join(outdir, "per_read_stats.tsv"), sep="\t", index=None)
+
     return read_df, final_stats

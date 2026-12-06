@@ -5,6 +5,7 @@ from argparse import ArgumentParser
 from read_fastq.utils import read_fastq
 from filter_fastq.read_filter import filter_fastq
 from stat_dev.combine_stats.read_stats import *
+from stat_dev.stat_filter.stat_filter import *
 from viz_fastq.plot_read_length import *
 from viz_fastq.plot_read_qscore import *
 from viz_fastq.plot_barcode_counts import *
@@ -30,7 +31,7 @@ def argparserLocal():
     stat_command.add_argument("-i", "--input", required=True,
                         help="Input FASTQ")
     stat_command.add_argument("-o", "--output", required=True,
-                        help="Output FASTQ")
+                        help="Output directory")
     stat_command.add_argument("-p", "--per-read", action="store_true",
                         help="Save per-read report")
     stat_command.add_argument("-v", "--visualization", action="store_true",
@@ -56,6 +57,25 @@ def argparserLocal():
     filter_command.add_argument("-f", "--force", action="store_true",
                         help="Overwrite existing output file")
 
+    # preview
+    preview_command = subparsers.add_parser('previewFilterStats', help='Preview read statistics after applying FASTQ filters without generating a filtered file.')
+    preview_command.add_argument("-i", "--input", required=True,
+                            help="Input FASTQ")
+    preview_command.add_argument("-o", "--output", required=True,
+                            help="Output directory")
+    preview_command.add_argument("-m", "--min-len", type=int, default=None,
+                        help="Minimum read length")
+    preview_command.add_argument("-M", "--max-len", type=int, default=None,
+                        help="Maximum read length")
+    preview_command.add_argument("-q", "--min-qual", type=float, default=None,
+                        help="Minimum mean quality")
+    preview_command.add_argument("-Q", "--max-qual", type=float, default=None,
+                        help="Keep reads with mean quality below this")
+    preview_command.add_argument("-b", "--barcode", type=str, default=None,
+                            help="Specify the barcode to filter reads by barcode group")
+    preview_command.add_argument("-p", "--per-read", action="store_true",
+                            help="Save per-read report")
+    
     return parser
 
 
@@ -119,6 +139,25 @@ def run_filter(args):
         print("WARNING: no reads passed the filter")
 
 
+# def run_preview(args):
+#     read_df, summary_df = summarize_dataframe(fastq_file=args.input, outdir=args.output, per_read=args.per_read)
+#     stat_filter_reads(df=read_df, output=args.output, min_len=args.min_len, max_len=args.max_len, min_quality=args.min_qual, max_quality=args.max_qual, barcode=args.barcode)
+    
+def run_preview(args):
+    read_df, summary_df = summarize_dataframe(args.input, args.output, per_read=args.per_read)
+    filtered_df, filtered_summary = stat_filter_reads(
+        df=read_df, output=args.output,
+        min_len=args.min_len, max_len=args.max_len,
+        min_quality=args.min_qual, max_quality=args.max_qual,
+        barcode=args.barcode,
+    )
+    if not filtered_summary.empty:
+        print(filtered_summary.to_string(index=False))
+    print(f"Save output to: {args.output}")
+
+
+
+
 def main():
     parser = argparserLocal()
     args = parser.parse_args()
@@ -129,6 +168,8 @@ def main():
     elif args.command == 'filterFastq':
         run_filter(args)
 
+    elif args.command == 'previewFilterStats':
+        run_preview(args)
 
 if __name__ == "__main__":
     main()
