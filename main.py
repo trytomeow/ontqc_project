@@ -17,7 +17,7 @@ from viz_fastq.plot_length_vs_quality import *
 def argparserLocal():
     from argparse import ArgumentParser
     '''Argument parser for the commands'''
-    parser = ArgumentParser(prog='myseq', description='A Python package for quality control of Oxford Nanopore sequencing reads, including FASTQ validation, read filtering, statistical analysis, and visualization with barcode-specific support.')
+    parser = ArgumentParser(prog='ontqc', description='A Python package for quality control of Oxford Nanopore sequencing reads, including FASTQ validation, read filtering, statistical analysis, and visualization with barcode-specific support.')
 
     subparsers = parser.add_subparsers(
         title='commands', description='Please choose command below:',
