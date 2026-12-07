@@ -87,7 +87,7 @@ def run_stats(args):
         plot_read_quality_distribution(df=read_df, summary_df=summary_df, outdir=args.output)
         plot_barcode_counts(df=read_df, outdir=args.output)
         plot_barcode_violin(df=read_df, outdir=args.output)
-        plot_length_vs_quality(df=read_df, outdir=args.output, min_len=None, min_q=None)
+        plot_length_vs_quality(df=read_df, outdir=args.output, min_len=1000, min_q=10)
 
     print(f"Save output to: {args.output}")
 
@@ -153,6 +153,9 @@ def run_preview(args):
     )
     if not filtered_summary.empty:
         print(filtered_summary.to_string(index=False))
+
+    plot_before_after(before_df=read_df, after_df=filtered_df, outdir=args.output, cutoff_label=None)
+
     print(f"Save output to: {args.output}")
 
 
