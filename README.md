@@ -11,11 +11,29 @@ A command-line tool for quality control of Oxford Nanopore (ONT) sequencing read
 - matplotlib
 - seaborn
 
-Install the packages with conda:
+## Installation
+
+Download the workflow with `git clone` and move into the project folder:
 
 ```bash
-conda install -c conda-forge biopython pandas numpy matplotlib seaborn
+git clone https://github.com/trytomeow/ontqc_project.git
+cd ontqc_project
 ```
+
+Create a conda environment with the required packages and activate it:
+
+```bash
+conda create -n ontqc -c conda-forge python biopython pandas numpy matplotlib seaborn
+conda activate ontqc
+```
+
+Check that the tool runs:
+
+```bash
+./ontqc -h
+```
+
+To get later updates, run `git pull` inside the `ontqc_project` folder.
 
 ## Input
 
@@ -36,7 +54,7 @@ Run the tool from the project folder with either `./ontqc` or `python main.py`:
 |---|---|
 | `statFastq` | Calculates read statistics for all reads and for each barcode, and can draw plots. |
 | `filterFastq` | Writes reads that pass the filters to a new FASTQ file. |
-| `previewFilterStats` | Shows the statistics of the reads that would pass the filters, without writing a FASTQ file. |
+| `previewFilterStats` | Shows the statistics of the reads that would pass the filters and draws before/after plots, without writing a FASTQ file. |
 
 ### `statFastq`
 
@@ -100,6 +118,10 @@ barcode02       516  2892831     1061  5606.26    28031  41.13    13.32 8287  10
 
 If no reads pass the filters, it prints `WARNING: no reads passed the filter` and does not write `filtered_stats.tsv`.
 
+The command also always draws two plots in the output directory:
+- `before_after_filter.png` compares read length and mean quality before and after filtering, and shows the percentage of reads and bases kept for all reads and for each barcode.
+- `length_vs_quality.png` shows read length against mean quality for all input reads. If you give `--min-len` or `--min-qual`, the cut-offs are drawn as dashed lines and the title shows how many reads pass them.
+
 ## Output files
 
 | File | Written by | Content |
@@ -111,7 +133,8 @@ If no reads pass the filters, it prints `WARNING: no reads passed the filter` an
 | `read_quality_distribution.png` | `statFastq -v` | Mean read quality distribution, all reads and per barcode |
 | `barcode_counts.png` | `statFastq -v` | Number of reads per barcode |
 | `barcode_violin.png` | `statFastq -v` | Violin plot per barcode |
-| `length_vs_quality.png` | `statFastq -v` | Read length against mean quality |
+| `before_after_filter.png` | `previewFilterStats` | Read length and quality before and after filtering, and % of reads and bases kept per barcode |
+| `length_vs_quality.png` | `previewFilterStats` | Read length against mean quality, with the `--min-len` and `--min-qual` cut-off lines |
 | filtered FASTQ | `filterFastq` | Reads that passed the filters |
 
 ### Summary columns (`all_stats.tsv`, `filtered_stats.tsv`)
